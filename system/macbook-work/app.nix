@@ -9,11 +9,16 @@ in
   homebrew = (
     mylib.recursiveMerge commonOptions {
       brews = [
+        "autoconf"
+        "automake"
         "container"
+        "libtool"
+        "ninja"
       ];
 
       casks = mapCask [
         "android-platform-tools"
+        "android-studio"
         "cursor"
         "meetingbar"
         "orbstack"
