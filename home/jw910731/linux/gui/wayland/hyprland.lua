@@ -208,7 +208,10 @@ hl.monitor({
     mode   = "3840x2160@160",
     position = "auto-center-up",
     scale = 2,
-    vrr = 2,
+    -- Keep VRR always on. Fullscreen-only VRR (2) toggles vrr_enabled on
+    -- every fullscreen change, and since Hyprland 0.57 / aquamarine 0.16 each
+    -- toggle does a full modeset, so the monitor blanks for a few seconds.
+    vrr = 1,
 })
 -- Other monitor
 hl.monitor({ output = "", mode = "preferred", scale = "auto", position = "auto" })
@@ -387,6 +390,12 @@ hl.config({
     },
     xwayland = {
         force_zero_scaling = true
+    },
+    render = {
+        -- Don't auto-switch the output to HDR for fullscreen content. Since
+        -- Hyprland 0.57 this does a full modeset, blanking the monitor for a
+        -- few seconds whenever a video (e.g. YouTube in Helium) goes fullscreen.
+        cm_auto_hdr = 0,
     },
 })
 
