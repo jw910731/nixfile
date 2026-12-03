@@ -36,6 +36,15 @@
       force = true;
     };
     "fcitx5/conf/classicui.conf".source = ./classicui.conf;
+    "fcitx5/conf/quickphrase.conf".source = ./quickphrase.conf;
+  };
+
+  # `fcitx5 -r` (also the tray "Restart") spawns the replacement inside this unit's cgroup;
+  # when the old main PID exits, systemd kills the whole cgroup, taking the new one with it.
+  # Let systemd bring fcitx5 back up instead.
+  systemd.user.services.fcitx5-daemon.Service = {
+    Restart = "always";
+    RestartSec = 1;
   };
 
   # nix store 檔案 mtime 恆為 epoch，librime 以 mtime 判斷 custom 檔是否變更，
