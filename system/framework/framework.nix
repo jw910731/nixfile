@@ -30,10 +30,7 @@
 
   services.intel-lpmd = {
     enable = true;
-    config.custom = {
-      content = builtins.readFile ./intel_lpmd_config.xml;
-      filename = "intel_lpmd_config_F6_M204.xml";
-    };
+    configFile = ./intel_lpmd_config.xml;
   };
 
   jw.fingerprint = true;

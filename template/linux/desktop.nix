@@ -34,10 +34,7 @@
       environment.etc."xdg/menus/applications.menu".source =
         "${pkgs.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu";
       security.polkit.enable = true;
-      programs.openlogi = {
-        enable = true;
-        launchAtLogin = true;
-      };
+      programs.openlogi.enable = true;
 
       services.thermald.enable = pkgs.stdenv.hostPlatform.isx86;
       powerManagement = {

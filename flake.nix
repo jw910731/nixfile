@@ -9,26 +9,24 @@
       "https://cache.numtide.com"
       "https://nix-community.cachix.org"
       "https://vicinae.cachix.org"
-      "https://noctalia.cachix.org"
     ];
     extra-trusted-public-keys = [
       "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc="
-      "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
     ];
   };
 
   inputs = {
     # Core: nixpkgs channels
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
     # nixpkgs-unstable: only consumed by linuxOverlays (zed-editor)
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     # Common: one per platform, each following its platform's nixpkgs
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager-darwin = {
@@ -75,14 +73,6 @@
       url = "github:nix-community/nixos-apple-silicon";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    intel-lpmd-flake = {
-      url = "github:dmfrpro/intel-lpmd-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    openlogi = {
-      url = "github:AprilNEA/OpenLogi?dir=packaging";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
 
     ## desktop home-manager
     helium-flake = {
@@ -95,10 +85,6 @@
     };
     vicinae-extensions = {
       url = "github:vicinaehq/extensions";
-    };
-
-    noctalia = {
-      url = "github:noctalia-dev/noctalia/cachix";
     };
   };
 
@@ -202,7 +188,6 @@
           modules = [
             ./system/framework/configuration.nix
             inputs.nixos-hardware.nixosModules.framework-intel-core-ultra-series3
-            inputs.intel-lpmd-flake.nixosModules.default
             inputs.lanzaboote.nixosModules.lanzaboote
           ];
           homeModules = [

@@ -31,14 +31,12 @@ let
     desktop = {
       nixosModules = [
         inputs.vicinae.nixosModules.default
-        inputs.openlogi.nixosModules.default
       ];
       hmModules = [
         inputs.nix-doom-emacs-unstraightened.homeModule
         inputs.nix-flatpak.homeManagerModules.nix-flatpak
         inputs.vicinae.homeManagerModules.default
         inputs.helium-flake.homeModules.default
-        inputs.noctalia.homeModules.default
       ];
     };
   };
