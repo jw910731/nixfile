@@ -1,4 +1,11 @@
-{ inputs, ... }:
+{
+  inputs,
+  config,
+  lib,
+  pkgs,
+  buildAccel,
+  ...
+}:
 {
   networking.hostName = "jw910731-macbook-air";
 
@@ -24,7 +31,25 @@
     })
   ];
 
+  # Lix 2.94.3 discards pre-build-hook output, so the buildaccel client's
+  # sandbox paths are never mounted and every compile stays local.
+  nix.package = lib.mkForce pkgs.nix;
+
   hardware.asahi.enable = true;
+
+  # Compile the Asahi kernel through buildaccel. This repeats the expression in
+  # nixos-apple-silicon's kernel module, because reading boot.kernelPackages
+  # here would recurse; keep it in sync with upstream.
+  boot.kernelPackages =
+    let
+      asahiPkgs = config.hardware.asahi.pkgs;
+      asahiKernel =
+        (asahiPkgs.linux-asahi.override {
+          _kernelPatches = config.boot.kernelPatches;
+        }).kernel;
+    in
+    lib.mkForce (asahiPkgs.linuxPackagesFor (buildAccel.accelerate asahiKernel));
+
   # Peripheral firmware (Wi-Fi, webcam, ...) is extracted from the ESP at boot.
   # To pin it in the store instead, copy `vendorfw/firmware.cpio` from the ESP
   # into ./firmware and set:

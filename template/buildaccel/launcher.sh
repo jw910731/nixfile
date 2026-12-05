@@ -275,7 +275,7 @@ mode_summary() {
     d="$B/inv/$id"
     if [[ ! -L $d/distcc-pids ]] && text_record "$d/distcc-pids"; then
       while IFS= read -r pid; do
-        [[ $pid =~ ^[1-9][0-9]*$ ]] || continue
+        [[ $pid == [1-9]* && $pid != *[!0-9]* ]] || continue
         if [[ -n ${pid_owner[$pid]:-} && ${pid_owner[$pid]} != "$id" ]]; then
           shared_pid[$pid]=1
         else
@@ -292,10 +292,7 @@ mode_summary() {
   # emits each remote exec. hosts.c 577 preserves @name/slots,lzo verbatim.
   # compile.c 854 -> exec.c 606-609 emits OK; greedy .* selects the last
   # " on @" suffix, so an input name cannot substitute an earlier host.
-  local re_prefix='^distcc\[([0-9]+)\] '
-  local re_local='^exec on localhost: '
   local re_att='^exec on @([a-z][a-z0-9-]{0,31})/[1-9][0-9]*,lzo: '
-  local re_compile='^(EMERGENCY! |ALERT! |CRITICAL! |ERROR: |Warning: )?compile '
   local re_ok='^compile .* on @([a-z][a-z0-9-]{0,31})/[1-9][0-9]*,lzo completed ok$'
   # distcc.c 242 calls help.c 42-47 before any client work. Real logs
   # have "built Jan  1 1980 00:00:00" (no colon after "built").
@@ -359,7 +356,7 @@ mode_summary() {
             [[ $line == '# '* ]] || exact=0
             first=0
           else
-            [[ $line =~ ^[a-z][a-z0-9_]*$ ]] || exact=0
+            [[ $line == [a-z]* && $line != *[!a-z0-9_]* ]] || exact=0
             ids=$((ids + 1))
             case $line in
             direct_cache_hit | preprocessed_cache_hit) hit=$((hit + 1)) ;;
@@ -381,7 +378,7 @@ mode_summary() {
         exact=0
       else
         while IFS= read -r pid; do
-          if [[ $pid =~ ^[1-9][0-9]*$ && -z ${clients[$pid]:-} ]]; then
+          if [[ $pid == [1-9]* && $pid != *[!0-9]* && -z ${clients[$pid]:-} ]]; then
             clients[$pid]=1
             [[ -z ${shared_pid[$pid]:-} ]] || exact=0
           else
@@ -394,41 +391,59 @@ mode_summary() {
     ((hit > 0 || ${#clients[@]} > 0)) || exact=0
     if [[ ! -L $d/distcc.log ]] && text_record "$d/distcc.log"; then
       while IFS= read -r line; do
-        if [[ ! $line =~ $re_prefix ]]; then
+        # Bash recompiles a regex on every =~ and verbose distcc logs are
+        # mostly trace lines, so dispatch on globs. Each case pattern is a
+        # necessary condition of every regex tested in its arm.
+        pid=${line#distcc\[}
+        pid=${pid%%\]*}
+        if [[ -z $pid || $pid == *[!0-9]* || $line != "distcc[$pid] "* ]]; then
           exact=0
           continue
         fi
-        pid=${BASH_REMATCH[1]}
-        state=${line#*] }
+        state=${line#"distcc[$pid] "}
         if [[ -n ${clients[$pid]:-} && -z ${started[$pid]:-} ]]; then
           [[ $state =~ $re_start ]] || exact=0
           started[$pid]=1
         fi
-        if [[ $state =~ $re_end && -n ${clients[$pid]:-} ]]; then
-          ends[$pid]=$((${ends[$pid]:-0} + 1))
-          [[ -z ${execution[$pid]:-} && ${critiques[$pid]:-0} != 0 ]] || exact=0
-        fi
-        if [[ $state =~ $re_critique ]]; then
-          previous=L
-          if [[ ${BASH_REMATCH[2]} != localhost ]]; then
-            name=${BASH_REMATCH[3]}
-            previous="A:$name"
-            [[ ${pending[$pid]:-} == "$name" ]] || exact=0
+        case $state in
+        'elapsed compilation time '*)
+          if [[ -n ${clients[$pid]:-} && $state =~ $re_end ]]; then
+            ends[$pid]=$((${ends[$pid]:-0} + 1))
+            [[ -z ${execution[$pid]:-} && ${critiques[$pid]:-0} != 0 ]] || exact=0
           fi
-          [[ -n ${clients[$pid]:-} && ${ends[$pid]:-0} == 0 &&
-            ${execution[$pid]:-} == "$previous" ]] || exact=0
-          unset 'execution[$pid]'
-          critiques[$pid]=$((${critiques[$pid]:-0} + 1))
-        fi
-        if [[ $state =~ $re_local || $state =~ $re_att || $state =~ $re_ok ]]; then
+          ;;
+        'compile '* | 'EMERGENCY! compile '* | 'ALERT! compile '* | \
+          'CRITICAL! compile '* | 'ERROR: compile '* | 'Warning: compile '*)
+          if [[ $state =~ $re_critique ]]; then
+            previous=L
+            if [[ ${BASH_REMATCH[2]} != localhost ]]; then
+              name=${BASH_REMATCH[3]}
+              previous="A:$name"
+              [[ ${pending[$pid]:-} == "$name" ]] || exact=0
+            fi
+            [[ -n ${clients[$pid]:-} && ${ends[$pid]:-0} == 0 &&
+              ${execution[$pid]:-} == "$previous" ]] || exact=0
+            unset 'execution[$pid]'
+            critiques[$pid]=$((${critiques[$pid]:-0} + 1))
+          fi
+          # trace.c 322-331 caps a 4090-byte buffer at sizeof(buf)-2=4088
+          # before LF. Check every compile message, including severity prefixes.
+          ((${#line} < 4088)) || exact=0
+          if [[ $state =~ $re_ok ]]; then
+            name=${BASH_REMATCH[1]}
+            [[ -n ${clients[$pid]:-} && ${ends[$pid]:-0} == 0 ]] || exact=0
+            if [[ ${pending[$pid]:-} != "$name" ]]; then
+              exact=0
+            else
+              unset 'pending[$pid]'
+              remote_ok=$((remote_ok + 1))
+              oks[$name]=$((${oks[$name]:-0} + 1))
+              finished[$pid]=remote
+            fi
+          fi
+          ;;
+        'exec on localhost: '*)
           [[ -n ${clients[$pid]:-} && ${ends[$pid]:-0} == 0 ]] || exact=0
-        fi
-        # trace.c 322-331 caps a 4090-byte buffer at sizeof(buf)-2=4088
-        # before LF. Check every compile message, including severity prefixes.
-        if [[ $state =~ $re_compile ]] && ((${#line} >= 4088)); then
-          exact=0
-        fi
-        if [[ $state =~ $re_local ]]; then
           [[ ${execution[$pid]:-} != L ]] || exact=0
           execution[$pid]=L
           [[ ${finished[$pid]:-} != local ]] || exact=0
@@ -439,30 +454,25 @@ mode_summary() {
           fi
           local_runs=$((local_runs + 1))
           finished[$pid]=local
-        elif [[ $state =~ $re_att ]]; then
-          name=${BASH_REMATCH[1]}
-          [[ ${execution[$pid]:-} != L ]] || exact=0
-          execution[$pid]="A:$name"
-          # A pid runs one own command. After OK it can only fall back to L;
-          # after L it exits (compile.c 854-870,935-948). Duplicated events
-          # cannot establish new executions; launcher host names are unique.
-          [[ -z ${finished[$pid]:-} && -z ${seen_attempt[$pid:$name]:-} ]] || exact=0
-          seen_attempt[$pid:$name]=1
-          if [[ -n ${pending[$pid]:-} ]]; then
-            remote_failed=$((remote_failed + 1))
+          ;;
+        'exec on @'*)
+          if [[ $state =~ $re_att ]]; then
+            name=${BASH_REMATCH[1]}
+            [[ -n ${clients[$pid]:-} && ${ends[$pid]:-0} == 0 ]] || exact=0
+            [[ ${execution[$pid]:-} != L ]] || exact=0
+            execution[$pid]="A:$name"
+            # A pid runs one own command. After OK it can only fall back to L;
+            # after L it exits (compile.c 854-870,935-948). Duplicated events
+            # cannot establish new executions; launcher host names are unique.
+            [[ -z ${finished[$pid]:-} && -z ${seen_attempt[$pid:$name]:-} ]] || exact=0
+            seen_attempt[$pid:$name]=1
+            if [[ -n ${pending[$pid]:-} ]]; then
+              remote_failed=$((remote_failed + 1))
+            fi
+            pending[$pid]=$name
           fi
-          pending[$pid]=$name
-        elif [[ $state =~ $re_ok ]]; then
-          name=${BASH_REMATCH[1]}
-          if [[ ${pending[$pid]:-} != "$name" ]]; then
-            exact=0
-          else
-            unset 'pending[$pid]'
-            remote_ok=$((remote_ok + 1))
-            oks[$name]=$((${oks[$name]:-0} + 1))
-            finished[$pid]=remote
-          fi
-        fi
+          ;;
+        esac
       done <"$d/distcc.log"
       [[ -z $line ]] || exact=0
       # A->A proves failure at compile.c 829-845 (choose_host); A->L proves
@@ -757,7 +767,19 @@ fi
 
 case "${1:-}" in
 --probe) mode_probe ;;
---summary) mode_summary ;;
+--summary)
+  # Diagnostics must never hold up a finished build.
+  limit=${BUILDACCEL_SUMMARY_TIMEOUT:-180}
+  [[ $limit =~ ^[0-9]+(\.[0-9]+)?$ ]] || limit=180
+  "$CU/timeout" "$limit" "$SELF" --summary-run
+  rc=$?
+  if ((rc == 124)); then
+    printf 'summary=timeout\n'
+    exit 0
+  fi
+  exit "$rc"
+  ;;
+--summary-run) mode_summary ;;
 --health-check)
   shift
   mode_health_check "$@"

@@ -21,7 +21,7 @@ let
     cache_dir = /var/cache/buildaccel/ccache
     max_size = ${cfg.cacheSize}
     direct_mode = true
-    depend_mode = false
+    depend_mode = true
     hash_dir = true
     compression = true
     umask = 007
@@ -141,26 +141,45 @@ in
         };
       };
       environment.systemPackages = [ scripts.status ];
-      # A shell interpreter drops setgid credentials; use the upstream Perl
-      # wrapper pattern (programs/ccache.nix), clearing all inherited settings.
+      # security.wrappers requires an ELF target (script interpreters are
+      # open to env injection), so use a tiny C program that clears the
+      # environment and only forwards whitelisted ccache admin flags.
       security.wrappers.buildaccel-ccache = {
         owner = "root";
         group = "nixbld";
         setuid = false;
         setgid = true;
-        source = pkgs.writeScript "buildaccel-ccache.pl" ''
-          #!${pkgs.perl}/bin/perl
-          %ENV = ( CCACHE_DIR => '/var/cache/buildaccel/ccache' );
-          sub untaint {
-            my $v = shift;
-            return '-s' if $v eq '-s';
-            return '-z' if $v eq '-z';
-            return '-C' if $v eq '-C';
-            return '-V' if $v eq '-V';
-            exit 1;
-          }
-          exec('${pkgs.ccache}/bin/ccache', map { untaint $_ } @ARGV);
-        '';
+        source = "${
+          pkgs.runCommandCC "buildaccel-ccache"
+            {
+              src = pkgs.writeText "buildaccel-ccache.c" ''
+                #include <string.h>
+                #include <unistd.h>
+
+                static int allowed(const char *a) {
+                  return strcmp(a, "-s") == 0 || strcmp(a, "-z") == 0 ||
+                         strcmp(a, "-C") == 0 || strcmp(a, "-V") == 0;
+                }
+
+                int main(int argc, char **argv) {
+                  static char *envp[] = { "CCACHE_DIR=/var/cache/buildaccel/ccache", NULL };
+                  char *args[argc + 2];
+                  args[0] = "ccache";
+                  for (int i = 1; i < argc; i++) {
+                    if (!allowed(argv[i])) return 1;
+                    args[i] = argv[i];
+                  }
+                  args[argc < 1 ? 1 : argc] = NULL;
+                  execve("${pkgs.ccache}/bin/ccache", args, envp);
+                  return 127;
+                }
+              '';
+            }
+            ''
+              mkdir -p $out/bin
+              $CC -O2 -Wall -Werror -o $out/bin/buildaccel-ccache $src
+            ''
+        }/bin/buildaccel-ccache";
       };
     })
   ];
