@@ -50,6 +50,10 @@
     in
     lib.mkForce (asahiPkgs.linuxPackagesFor (buildAccel.accelerate asahiKernel));
 
+  boot.extraModprobeConfig = ''
+    options hid_apple fnmode=2
+  '';
+
   # Peripheral firmware (Wi-Fi, webcam, ...) is extracted from the ESP at boot.
   # To pin it in the store instead, copy `vendorfw/firmware.cpio` from the ESP
   # into ./firmware and set:
