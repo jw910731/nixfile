@@ -399,6 +399,7 @@ pkgs.runCommand "buildaccel-check-launcher"
     } >"$S/.buildaccel/inv/i3/distcc.log"
     printf 'cache no-server i1\nremote ok i2\nremote-nocache cache-unusable i3\n' >"$S/.buildaccel/stats"
     eq "$(TMPDIR=$S "$L" --summary)" "invocations=3 ccache-hits=1 ccache-misses=1 remote-ok=1 remote-failed=1 local=1 unaccounted=0 hosts=qa-a:1 skipped=cache-unusable:1,no-server:1" "I summary"
+    eq "$(TMPDIR=$S BUILDACCEL_SUMMARY_TIMEOUT=0.000001 "$L" --summary)" "summary=timeout" "I summary time limit"
     mkdir -p "$T/empty"
     eq "$(TMPDIR=$T/empty "$L" --summary 2>&1)" "invocations=0 ccache-hits=0 ccache-misses=0 remote-ok=0 remote-failed=0 local=0 unaccounted=unknown hosts= skipped=" "I summary without logs"
 

@@ -86,7 +86,7 @@ let
     cache_dir = /var/cache/buildaccel/ccache
     max_size = 10G
     direct_mode = true
-    depend_mode = false
+    depend_mode = true
     hash_dir = true
     compression = true
     umask = 007
