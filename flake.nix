@@ -20,7 +20,7 @@
   inputs = {
     # Core: nixpkgs channels
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-    nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.11";
     # nixpkgs-unstable: only consumed by linuxOverlays (zed-editor)
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -30,7 +30,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager-darwin = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
     nix-doom-emacs-unstraightened = {
@@ -51,7 +51,7 @@
 
     # Darwin only
     darwin = {
-      url = "github:lnl7/nix-darwin/nix-darwin-26.05";
+      url = "github:lnl7/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
     numlockfixd = {
