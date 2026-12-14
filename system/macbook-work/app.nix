@@ -28,6 +28,7 @@ in
       taps = mapTap [ ];
 
       masApps = {
+        "Xcode" = 497799835;
       };
     }
   );
