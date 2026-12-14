@@ -12,6 +12,7 @@ in
         "autoconf"
         "automake"
         "container"
+        "harfbuzz"
         "libtool"
         "ninja"
       ];
