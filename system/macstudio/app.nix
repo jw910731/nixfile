@@ -15,7 +15,7 @@ in
 
       casks = mapCask [
         "android-platform-tools"
-        "balenaetcher"
+        "etcher"
         "beeper"
         "bilibili"
         "cloudflare-warp"
