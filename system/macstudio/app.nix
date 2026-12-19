@@ -28,7 +28,6 @@ in
         "obs"
         "osu"
         "prismlauncher"
-        "raycast-agents"
         "readmoreading"
         "steam"
         "telegram"
