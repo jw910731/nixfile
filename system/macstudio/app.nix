@@ -14,6 +14,7 @@ in
       ];
 
       casks = mapCask [
+        "altserver"
         "android-platform-tools"
         "etcher"
         "beeper"
