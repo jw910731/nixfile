@@ -12,6 +12,7 @@ in
 
   home.packages = with pkgs; [
     llm-agents.claude-desktop
+    llm-agents.chatgpt
   ];
   services.flatpak.packages = [
   ];
