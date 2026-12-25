@@ -1,4 +1,4 @@
 { ... }:
 {
-  users.users.jw910731.extraGroups = [ "i2c" ];
+  users.users.jw910731.extraGroups = [ "i2c" "dialout" ];
 }
