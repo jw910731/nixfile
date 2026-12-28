@@ -25,6 +25,7 @@ in
         "etcher"
         "font-latin-modern"
         "keycastr"
+        "kiri"
         "localsend"
         "openlogi"
         "osu"
