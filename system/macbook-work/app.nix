@@ -20,7 +20,7 @@ in
       casks = mapCask [
         "android-platform-tools"
         "android-studio"
-        "cursor"
+        "grok-build-app"
         "meetingbar"
         "orbstack"
         "pritunl"
