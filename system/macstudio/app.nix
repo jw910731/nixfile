@@ -45,7 +45,8 @@ in
         "LINE" = 539883307;
         "Xcode" = 497799835;
         "Nitro" = 1591292532;
-        "Logic Pro" = 1615087040;
+        # Insufficient disk space
+        # "Logic Pro" = 1615087040;
         "Infuse" = 1136220934;
       };
     }
