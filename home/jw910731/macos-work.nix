@@ -40,7 +40,7 @@ in {
     awscli2
     amazon-ecr-credential-helper
     docker-client
-    minicom
+    picocom
     yarn-berry
   ];
 }
