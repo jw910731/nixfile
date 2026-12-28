@@ -24,16 +24,13 @@ in
         "element"
         "etcher"
         "font-latin-modern"
-        "hhkb"
         "keycastr"
         "openlogi"
-        "obs"
         "osu"
         "prismlauncher"
         "readmoreading"
         "steam"
         "telegram"
-        "utm"
 
         "broyojo/hadron/hadron"
       ];
