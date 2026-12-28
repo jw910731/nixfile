@@ -88,10 +88,10 @@ in
   mkDarwin =
     {
       system,
-      hostName,
-      computerName,
       modules,
       homeModules,
+      hostName ? null,
+      computerName ? null,
       user ? defaultUser,
     }:
     moduleModifier' darwinOverlays inputs.darwin.lib.darwinSystem {
@@ -104,7 +104,6 @@ in
           inherit user;
         })
         { system.primaryUser = user; }
-        (darwinHostSetup { inherit hostName computerName; })
-      ];
+      ] ++ (lib.optional (hostName != null && computerName != null) (darwinHostSetup { inherit hostName computerName; }));
     };
 }
