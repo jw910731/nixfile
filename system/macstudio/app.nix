@@ -25,6 +25,7 @@ in
         "etcher"
         "font-latin-modern"
         "keycastr"
+        "localsend"
         "openlogi"
         "osu"
         "prismlauncher"
