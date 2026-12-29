@@ -594,6 +594,17 @@ local function workspace_id(monitor, local_ws)
     return monitor.id * WS_PER_MONITOR + local_ws
 end
 
+-- Show the first workspace on each newly connected monitor.
+hl.on("monitor.added", function(monitor)
+    if not monitor.is_mirror then
+        local first = workspace_id(monitor, 1)
+        local active = monitor.active_workspace
+        if not active or active.id ~= first then
+            monitor:set_workspace(tostring(first))
+        end
+    end
+end)
+
 for i = 1, WS_PER_MONITOR do
     local key = tostring(i % 10) -- 10 => key 0
 
