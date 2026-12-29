@@ -520,7 +520,7 @@ hl.on("monitor.focused", function(m) sync_swipe_gesture(active_workspace(m)) end
 -- Framework keyboard swap
 hl.device({
     name = "at-translated-set-2-keyboard",
-    kb_options = "ctrl:nocaps,altwin:swap_lalt_lwin",
+    kb_options = "ctrl:nocaps,altwin:swap_alt_win,ctrl:rctrl_ralt",
 })
 -- MacBook (Asahi) built-in keyboard
 hl.device({
