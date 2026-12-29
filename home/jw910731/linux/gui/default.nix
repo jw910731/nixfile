@@ -28,9 +28,6 @@
     # Keep running in the background so the global quick terminal works with no windows
     quit-after-last-window-closed = false;
   };
-  # home-manager links Ghostty's unit but doesn't enable it; start it with the session
-  xdg.configFile."systemd/user/graphical-session.target.wants/app-com.mitchellh.ghostty.service".source =
-    "${config.programs.ghostty.package}/share/systemd/user/app-com.mitchellh.ghostty.service";
 
   services.gpg-agent = {
     enable = true;
