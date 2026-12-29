@@ -21,6 +21,9 @@
     ];
     configType = "lua";
     settings = {
+      flock = {
+        _var = lib.getExe' pkgs.util-linux "flock";
+      };
       pam_init = {
         _var = "${pkgs.kdePackages.kwallet-pam}/libexec/pam_kwallet_init";
       };

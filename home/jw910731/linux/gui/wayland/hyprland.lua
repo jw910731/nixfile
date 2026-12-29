@@ -222,7 +222,7 @@ hl.monitor({ output = "", mode = "preferred", scale = "auto", position = "auto" 
 ---------------------
 
 -- Set programs that you use
--- Open windows via D-Bus so the background systemd instance (needed for the quick terminal) stays primary
+-- Open regular windows via the existing Ghostty D-Bus instance.
 local terminal    = "ghostty +new-window"
 local fileManager = "dolphin"
 local menu        = "vicinae toggle"
@@ -274,7 +274,7 @@ hl.config({
 
         border_size = 2,
 
-        -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
+        -- Let windows resize by dragging their borders.
         resize_on_border = true,
 
         -- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
@@ -413,7 +413,9 @@ hl.config({
         kb_rules   = "",
         accel_profile = "adaptive",
 
-        follow_mouse = 1,
+        follow_mouse = 2,
+        -- Keep hover from changing keyboard focus between tiled and floating windows.
+        float_switch_override_focus = 0,
 
         sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
 
@@ -534,6 +536,85 @@ hl.device({
 
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 local ipc = "noctalia msg " -- noctalia IPC command prefix
+
+-- Move the window in and out of a hidden workspace without switching workspaces.
+local terminalWorkspace = "special:ghostty-quick-terminal-hidden"
+local terminalClass = "com.mitchellh.ghostty.Scratchpad"
+-- Keep the launch locked until Ghostty exits, even before its window maps.
+local terminalCommand = "exec " .. flock
+    .. [[ --nonblock --close "$XDG_RUNTIME_DIR/ghostty-scratchpad-$HYPRLAND_INSTANCE_SIGNATURE.lock" ]]
+    .. "ghostty --class=" .. terminalClass
+    .. " --gtk-single-instance=false --window-decoration=false --quit-after-last-window-closed=true"
+
+hl.window_rule({
+    match = { class = terminalClass:gsub("%.", "\\.") },
+    no_anim = true,
+})
+
+local function placeQuickTerminal(window, monitor, requestedHeight)
+    local width, height = monitor.width, monitor.height
+    if monitor.transform % 2 == 1 then
+        width, height = height, width
+    end
+
+    local reserved = monitor.reserved
+    local usableWidth = math.floor(width / monitor.scale - reserved.left - reserved.right)
+    local maxHeight = math.floor(height / monitor.scale - reserved.top - reserved.bottom)
+    local minHeight = math.min(20, maxHeight)
+
+    -- Give both resize limits the same width, including during a corner drag.
+    hl.dispatch(hl.dsp.window.set_prop({
+        window = window, prop = "max_size", value = string.format("%d %d", usableWidth, maxHeight),
+    }))
+    hl.dispatch(hl.dsp.window.set_prop({
+        window = window, prop = "min_size", value = string.format("%d %d", usableWidth, minHeight),
+    }))
+    hl.dispatch(hl.dsp.window.resize({
+        window = window, relative = false,
+        x = usableWidth, y = math.max(minHeight, math.min(requestedHeight, maxHeight)),
+    }))
+    hl.dispatch(hl.dsp.window.move({
+        window = window, relative = false,
+        x = monitor.x + reserved.left, y = monitor.y + reserved.top,
+    }))
+end
+
+hl.on("window.open", function(window)
+    if window.class == terminalClass and window.monitor then
+        placeQuickTerminal(window, window.monitor, 400)
+    end
+end)
+
+hl.bind(mainMod .. " + grave", function()
+    local monitor = hl.get_active_monitor()
+    if not monitor then return end
+
+    local workspace = hl.get_active_workspace(monitor)
+    if not workspace then return end
+
+    local window = hl.get_windows({ class = terminalClass })[1]
+    if not window then
+        hl.exec_cmd(terminalCommand,
+            { workspace = workspace.addressable_name, float = true, pin = true, border_size = 0, rounding = 0 })
+        return
+    end
+
+    local visibleHere = window.monitor and window.monitor.id == monitor.id
+        and (window.pinned or (window.workspace and window.workspace.visible))
+    if window.pinned then
+        hl.dispatch(hl.dsp.window.pin({ window = window, action = "disable" }))
+    end
+
+    hl.dispatch(hl.dsp.window.move({
+        window = window, follow = false,
+        workspace = visibleHere and terminalWorkspace or workspace.addressable_name,
+    }))
+    if visibleHere then return end
+
+    placeQuickTerminal(window, monitor, window.size.y)
+    hl.dispatch(hl.dsp.window.pin({ window = window, action = "enable" }))
+    hl.dispatch(hl.dsp.focus({ window = window }))
+end)
 
 local function layout_bind(bind_table)
     return function()

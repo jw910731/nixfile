@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   programs.ghostty = {
     enable = true;
@@ -26,8 +26,8 @@
       keybind = [
         # Don't toggle fullscreen on ctrl+enter
         "ctrl+enter=unbind"
-        "global:super+backquote=toggle_quick_terminal"
-      ];
+      ]
+      ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin "global:super+backquote=toggle_quick_terminal";
 
       # Notification
       notify-on-command-finish-action = "no-bell,notify";
