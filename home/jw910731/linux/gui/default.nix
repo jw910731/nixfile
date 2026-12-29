@@ -24,6 +24,7 @@
   programs.zed-editor.enable = true;
   programs.ghostty.settings = {
     font-size = 12;
+    quick-terminal-screen = "mouse";
     # Keep running in the background so the global quick terminal works with no windows
     quit-after-last-window-closed = false;
   };
