@@ -52,6 +52,7 @@ in
     fd
     llm-agents.omo-ai
     gh
+    docker-client
   ];
 
   programs.go = {

@@ -39,8 +39,7 @@ in {
   home.packages = with pkgs; [
     awscli2
     amazon-ecr-credential-helper
-    docker-client
-    minicom
+    picocom
     yarn-berry
   ];
 }

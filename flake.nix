@@ -20,7 +20,7 @@
   inputs = {
     # Core: nixpkgs channels
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-    nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.11";
     # nixpkgs-unstable: only consumed by linuxOverlays (zed-editor)
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -30,7 +30,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager-darwin = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
     nix-doom-emacs-unstraightened = {
@@ -51,7 +51,7 @@
 
     # Darwin only
     darwin = {
-      url = "github:lnl7/nix-darwin/nix-darwin-26.05";
+      url = "github:lnl7/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
     numlockfixd = {
@@ -76,7 +76,7 @@
 
     ## desktop home-manager
     helium-flake = {
-      url = "github:jw910731/nix-flake-helium-browser";
+      url = "github:oxcl/nix-flake-helium-browser";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=v0.8.0";
@@ -229,9 +229,7 @@
         };
         "macbook-work" = mkDarwin {
           system = "aarch64-darwin";
-          hostName = "jerrywu-macbook";
           user = "jerry.wu";
-          computerName = "jerrywu's Macbook";
           modules = [ ./system/macbook-work ];
           homeModules = [ ./home/jw910731/macos-work.nix ];
         };

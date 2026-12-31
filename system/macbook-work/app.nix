@@ -12,6 +12,7 @@ in
         "autoconf"
         "automake"
         "container"
+        "harfbuzz"
         "libtool"
         "ninja"
       ];
@@ -19,7 +20,7 @@ in
       casks = mapCask [
         "android-platform-tools"
         "android-studio"
-        "cursor"
+        "grok-build-app"
         "meetingbar"
         "orbstack"
         "pritunl"
@@ -28,6 +29,7 @@ in
       taps = mapTap [ ];
 
       masApps = {
+        "Xcode" = 497799835;
       };
     }
   );

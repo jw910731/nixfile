@@ -14,24 +14,24 @@ in
       ];
 
       casks = mapCask [
+        "altserver"
         "android-platform-tools"
-        "balenaetcher"
         "beeper"
         "bilibili"
+        "chatgpt"
         "cloudflare-warp"
         "discord"
         "element"
+        "etcher"
         "font-latin-modern"
-        "hhkb"
         "keycastr"
+        "localsend"
         "openlogi"
-        "obs"
         "osu"
         "prismlauncher"
         "readmoreading"
         "steam"
         "telegram"
-        "utm"
 
         "broyojo/hadron/hadron"
       ];
@@ -44,7 +44,8 @@ in
         "LINE" = 539883307;
         "Xcode" = 497799835;
         "Nitro" = 1591292532;
-        "GarageBand" = 682658836;
+        "Logic Pro" = 1615087040;
+        "Infuse" = 1136220934;
       };
     }
   );

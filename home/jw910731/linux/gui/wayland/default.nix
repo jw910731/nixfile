@@ -21,6 +21,9 @@
     ];
     configType = "lua";
     settings = {
+      flock = {
+        _var = lib.getExe' pkgs.util-linux "flock";
+      };
       pam_init = {
         _var = "${pkgs.kdePackages.kwallet-pam}/libexec/pam_kwallet_init";
       };
@@ -59,6 +62,7 @@
   '';
 
   home.pointerCursor = {
+    enable = true;
     gtk.enable = true;
     # x11.enable = true;
     package = pkgs.bibata-cursors;

@@ -39,7 +39,24 @@
       services.thermald.enable = pkgs.stdenv.hostPlatform.isx86;
       powerManagement = {
         enable = true;
-        powertop.enable = true;
+        powertop = {
+          enable = true;
+          # Undo autosuspend for USB input devices after PowerTOP's auto-tune.
+          postStart = ''
+            for input in /sys/class/input/event*/device; do
+              # BUS_USB is 0003. Walk up to the USB device, including wireless receivers.
+              [[ -r "$input/id/bustype" && $(<"$input/id/bustype") == 0003 ]] || continue
+              device=$(realpath -e "$input") || continue
+              while [[ $device == /sys/devices/* && -d $device ]]; do
+                if [[ -e "$device/bDeviceClass" ]]; then
+                  echo on > "$device/power/control" || true
+                  break
+                fi
+                device=''${device%/*}
+              done
+            done
+          '';
+        };
       };
       services.logind.settings.Login.HandlePowerKey = "ignore";
 
@@ -86,7 +103,6 @@
         alsa.enable = true;
         alsa.support32Bit = pkgs.stdenv.hostPlatform.isx86_64;
         pulse.enable = true;
-        jack.enable = true;
 
         # Bluetooth
         wireplumber = {
