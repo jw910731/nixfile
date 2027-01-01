@@ -9,7 +9,6 @@ in
   homebrew = (
     mylib.recursiveMerge commonOptions {
       brews = [
-        "container"
         "virt-manager"
       ];
 
@@ -25,6 +24,7 @@ in
         "etcher"
         "font-latin-modern"
         "keycastr"
+        "kiri"
         "localsend"
         "openlogi"
         "osu"
